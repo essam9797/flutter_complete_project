@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_application_3/models/task_model.dart';
+import 'package:flutter_application_3/widgets/pop_up_page.dart';
 
 class WordsListScreen extends StatefulWidget {
   const WordsListScreen({super.key});
@@ -8,8 +9,7 @@ class WordsListScreen extends StatefulWidget {
   static final List<TaskModel> dictionaryWords = [
     TaskModel(
       word: 'Short',
-      meaning:
-          'small in length, height, or duration (time), or not having enough of something',
+      meaning: 'small in length, height, or duration (time), or not having enough of something',
       translation: 'قصير',
     ),
   ];
@@ -79,6 +79,7 @@ class _WordsListScreenState extends State<WordsListScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final filteredWords = _searchQuery.isEmpty
         ? wordList
         : wordList.where((item) {
@@ -90,16 +91,29 @@ class _WordsListScreenState extends State<WordsListScreen> {
     return Scaffold(
       resizeToAvoidBottomInset: false,
       appBar: AppBar(
-        title: Text(
-          'My dictionary 📖',
-          style: TextStyle(
-            fontSize: 20.sp,
-            color: Colors.indigo,
-            fontWeight: FontWeight.bold,
-          ),
+        backgroundColor: isDark
+            ? const Color(0xFF1E242B)
+            : const Color.fromARGB(255, 191, 205, 212),
+        title: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              'My Dictionary',
+              style: TextStyle(
+                fontSize: 20.sp,
+                fontWeight: FontWeight.bold,
+                color: isDark ? Colors.indigo.shade200 : Colors.indigo,
+              ),
+            ),
+            SizedBox(width: 10.w),
+            Icon(
+              Icons.menu_book_rounded,
+              size: 25.sp,
+              color: isDark ? Colors.indigo.shade200 : Colors.indigo,
+            ),
+          ],
         ),
         centerTitle: true,
-        backgroundColor: const Color.fromARGB(255, 191, 205, 212),
         elevation: 4.h,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(bottom: Radius.circular(16.r)),
@@ -124,7 +138,9 @@ class _WordsListScreenState extends State<WordsListScreen> {
               decoration: InputDecoration(
                 hintText: 'Search word, meaning, or translation...',
                 hintStyle: TextStyle(
-                  color: const Color.fromARGB(255, 117, 117, 117),
+                  color: isDark
+                      ? Colors.grey.shade400
+                      : const Color.fromARGB(255, 117, 117, 117),
                   fontSize: 13.sp,
                 ),
                 prefixIcon: Icon(Icons.search, color: Colors.indigo),
@@ -138,7 +154,9 @@ class _WordsListScreenState extends State<WordsListScreen> {
                       )
                     : null,
                 filled: true,
-                fillColor: const Color.fromARGB(255, 210, 215, 241),
+                fillColor: isDark
+                    ? const Color(0xFF1E2235)
+                    : Colors.indigo.shade50,
                 contentPadding: EdgeInsets.symmetric(
                   vertical: 12.h,
                   horizontal: 14.w,
@@ -146,7 +164,9 @@ class _WordsListScreenState extends State<WordsListScreen> {
                 enabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(14.r),
                   borderSide: BorderSide(
-                    color: Colors.indigo.shade200,
+                    color: isDark
+                        ? const Color(0xFF1E2235)
+                        : Colors.indigo.shade50,
                     width: 1.2,
                   ),
                 ),
@@ -194,7 +214,8 @@ class _WordsListScreenState extends State<WordsListScreen> {
                           children: [
                             IconButton(
                               icon: const Icon(Icons.edit, color: Colors.blue),
-                              onPressed: () => _showWordDialog(index: realIndex),
+                              onPressed: () =>
+                                  _showWordDialog(index: realIndex),
                             ),
                             IconButton(
                               icon: const Icon(Icons.delete, color: Colors.red),
@@ -220,104 +241,40 @@ class _WordsListScreenState extends State<WordsListScreen> {
 
   void _showWordDialog({int? index}) {
     final isEditing = index != null;
-    final wordController = TextEditingController(
-      text: isEditing ? wordList[index].word : '',
-    );
-    final meaningController = TextEditingController(
-      text: isEditing ? wordList[index].meaning : '',
-    );
-    final translationController = TextEditingController(
-      text: isEditing ? wordList[index].translation : '',
-    );
 
     showDialog(
       context: context,
       builder: (context) {
-        return AlertDialog(
-          backgroundColor: const Color.fromARGB(255, 245, 248, 250),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16.r),
-          ),
-          title: Text(isEditing ? 'Edit Item' : 'Add Item'),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextField(
-                controller: wordController,
-                decoration: const InputDecoration(labelText: 'Word'),
-              ),
-              TextField(
-                controller: meaningController,
-                decoration: const InputDecoration(labelText: 'Meaning'),
-              ),
-              TextField(
-                controller: translationController,
-                decoration: const InputDecoration(labelText: 'Translation'),
-              ),
-            ],
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text('Cancel', style: TextStyle(color: Colors.grey)),
-            ),
-            ElevatedButton(
-              style: ElevatedButton.styleFrom(backgroundColor: Colors.indigo),
-              onPressed: () {
-                final wordText = wordController.text.trim();
-                if (wordText.isEmpty) return;
-
-                final isDuplicate = wordList.asMap().entries.any(
-                  (entry) =>
-                      entry.key != index &&
-                      entry.value.word.trim().toLowerCase() ==
-                          wordText.toLowerCase(),
-                );
-
-                if (isDuplicate) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(
-                        '"$wordText" already exists in your dictionary',
-                      ),
-                    ),
-                  );
-                  return;
-                }
-
-                setState(() {
-                  if (isEditing) {
-                    _saveBackup(index: index, word: wordList[index]);
-                    wordList[index].word = wordText;
-                    wordList[index].meaning = meaningController.text.trim();
-                    wordList[index].translation = translationController.text
-                        .trim();
-                  } else {
-                    wordList.add(
-                      TaskModel(
-                        word: wordText,
-                        meaning: meaningController.text.trim(),
-                        translation: translationController.text.trim(),
-                      ),
-                    );
-                  }
-                });
-                Navigator.pop(context);
-              },
-              child: const Text('Save', style: TextStyle(color: Colors.white)),
-            ),
-          ],
+        return PopUpPage(
+          title: isEditing ? 'Edit Item' : 'Add Item',
+          hasWordFields: true,
+          onConfirm: (word, meaning, translation) {
+            if (word.isEmpty) return false;
+            setState(() {
+              wordList.add(
+                TaskModel(
+                  word: word,
+                  meaning: meaning,
+                  translation: translation,
+                ),
+              );
+            });
+            return true;
+          },
         );
       },
     );
   }
 
   void _showDeleteDialog(int index) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     showDialog(
       context: context,
       builder: (context) {
         return AlertDialog(
-          backgroundColor: const Color.fromARGB(255, 245, 248, 250),
+          backgroundColor: isDark
+              ? const Color(0xFF1E2235)
+              : Colors.indigo.shade50,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16.r),
           ),

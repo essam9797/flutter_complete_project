@@ -1,4 +1,5 @@
 import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_application_3/models/task_model.dart';
@@ -95,12 +96,12 @@ class _QuizWordsState extends State<QuizWords> {
       }
       _activeWords = _cloneList(_cachedDemoOrder!);
     } else {
-      final currentSignature = _buildDictionarySignature(widget.dictionaryWords);
+      final currentSignature = _buildDictionarySignature(
+        widget.dictionaryWords,
+      );
       final dictionaryChanged = currentSignature != _lastDictionarySignature;
 
-      if (_cachedDictionaryOrder == null ||
-          dictionaryChanged ||
-          forceShuffle) {
+      if (_cachedDictionaryOrder == null || dictionaryChanged || forceShuffle) {
         final shuffled = _cloneList(widget.dictionaryWords);
         if (shuffled.length > 1) {
           shuffled.shuffle(_random);
@@ -204,6 +205,7 @@ class _QuizWordsState extends State<QuizWords> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     if (_activeWords.isEmpty) {
       return Scaffold(
         appBar: AppBar(
@@ -211,6 +213,11 @@ class _QuizWordsState extends State<QuizWords> {
             widget.source == QuizSource.demo
                 ? 'Quick Demo Challenge'
                 : 'Friendly Dictionary Quiz',
+            style: TextStyle(
+              fontSize: 20.sp,
+              fontWeight: FontWeight.bold,
+              color: isDark ? Colors.indigo.shade200 : Colors.indigo,
+            ),
           ),
         ),
         body: Center(
@@ -234,18 +241,33 @@ class _QuizWordsState extends State<QuizWords> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(
-          widget.source == QuizSource.demo
-              ? 'Test Your Words 📝'
-              : 'Friendly Dictionary Quiz 🖊️',
-          style: TextStyle(
-            fontSize: 20.sp,
-            color: Colors.indigo,
-            fontWeight: FontWeight.bold,
-          ),
+        backgroundColor: isDark
+            ? const Color(0xFF1E242B)
+            : const Color.fromARGB(255, 191, 205, 212),
+        title: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              widget.source == QuizSource.demo
+                  ? 'Test Your Words'
+                  : 'Friendly Dictionary Quiz',
+              style: TextStyle(
+                fontSize: 20.sp,
+                color: isDark ? Colors.blue.shade200 : Colors.indigo,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            SizedBox(width: 10.sp),
+            Icon(
+              widget.source == QuizSource.demo
+                  ? Icons.psychology_alt_rounded
+                  : Icons.edit_note_rounded,
+              size: 25.sp,
+              color: isDark ? Colors.blue.shade200 : Colors.indigo,
+            ),
+          ],
         ),
         centerTitle: true,
-        backgroundColor: const Color.fromARGB(255, 191, 205, 212),
         elevation: 4.h,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(bottom: Radius.circular(16.r)),
@@ -271,19 +293,26 @@ class _QuizWordsState extends State<QuizWords> {
                     ),
                   ),
                   child: Container(
-                    key: ValueKey(
-                      '${_currentIndex}_${currentWordItem.word}',
-                    ),
+                    key: ValueKey('${_currentIndex}_${currentWordItem.word}'),
                     width: double.infinity,
                     padding: EdgeInsets.all(16.r),
                     decoration: BoxDecoration(
-                      color: Colors.indigo.shade50,
+                      color: isDark
+                          ? const Color(0xFF1E2235)
+                          : Colors.indigo.shade50,
                       borderRadius: BorderRadius.circular(16.r),
-                      border: Border.all(color: Colors.indigo.shade100),
+                      border: Border.all(
+                        color: isDark
+                            ? Colors.indigo.shade300.withValues(alpha: 0.3)
+                            : Colors.indigo.shade100,
+                      ),
                     ),
                     child: Text(
                       currentWordItem.meaning,
-                      style: TextStyle(fontSize: 18.sp),
+                      style: TextStyle(
+                        fontSize: 18.sp,
+                        color: isDark ? Colors.white : Colors.black87,
+                      ),
                       textAlign: TextAlign.center,
                     ),
                   ),
@@ -348,9 +377,15 @@ class _QuizWordsState extends State<QuizWords> {
                     width: double.infinity,
                     padding: EdgeInsets.all(14.r),
                     decoration: BoxDecoration(
-                      color: Colors.green.shade50,
-                      borderRadius: BorderRadius.circular(14.r),
-                      border: Border.all(color: Colors.green.shade300),
+                      color: isDark
+                          ? const Color(0xFF1E2235)
+                          : Colors.indigo.shade50,
+                      borderRadius: BorderRadius.circular(16.r),
+                      border: Border.all(
+                        color: isDark
+                            ? Colors.indigo.shade300.withValues(alpha: 0.3)
+                            : Colors.indigo.shade100,
+                      ),
                     ),
                     child: Column(
                       children: [
@@ -369,7 +404,9 @@ class _QuizWordsState extends State<QuizWords> {
                                 style: TextStyle(
                                   fontSize: 14.sp,
                                   fontWeight: FontWeight.bold,
-                                  color: Colors.green.shade900,
+                                  color: isDark
+                                      ? Colors.green.shade200
+                                      : Colors.green.shade900,
                                 ),
                                 textAlign: TextAlign.center,
                               ),
@@ -419,11 +456,7 @@ class _QuizWordsState extends State<QuizWords> {
                         ),
                       ],
                     ),
-                    child: Icon(
-                      Icons.check,
-                      color: Colors.white,
-                      size: 48.sp,
-                    ),
+                    child: Icon(Icons.check, color: Colors.white, size: 48.sp),
                   ),
                 ),
               ),

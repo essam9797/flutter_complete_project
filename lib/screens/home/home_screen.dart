@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_application_3/screens/word_list_screen.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_application_3/screens/quiz_words.dart';
-import 'package:flutter_application_3/screens/setting_screen.dart';
+import 'package:flutter_application_3/settings/setting_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -22,6 +22,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Scaffold(
       resizeToAvoidBottomInset: false,
       body: _screens[_currentIndex],
@@ -36,9 +37,9 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
       bottomNavigationBar: BottomAppBar(
+        color: isDark ? const Color(0xFF1E1E1E) : Colors.white,
         shape: const CircularNotchedRectangle(),
         notchMargin: 9.r,
-        color: Colors.white,
         child: SizedBox(
           height: 60.h,
           child: Row(
@@ -100,6 +101,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void _showQuickActionSheet(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final nav = Navigator.of(context);
     showModalBottomSheet(
       context: context,
@@ -108,6 +110,7 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
       builder: (sheetContext) {
         return Container(
+          color: isDark ? const Color(0xFF1E1E1E) : Colors.white,
           padding: EdgeInsets.all(20.r),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -157,19 +160,33 @@ class HomeDashboardContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Scaffold(
       resizeToAvoidBottomInset: false,
       appBar: AppBar(
-        title: Text(
-          'Refresh Your Mind 🧠',
-          style: TextStyle(
-            fontSize: 20.sp,
-            color: Colors.indigo,
-            fontWeight: FontWeight.bold,
-          ),
+        backgroundColor: isDark
+            ? const Color(0xFF1E242B)
+            : const Color.fromARGB(255, 191, 205, 212),
+        title: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              'Refresh Your Mind',
+              style: TextStyle(
+                fontSize: 20.sp,
+                color: Colors.indigo,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            SizedBox(width: 10.sp),
+            Icon(
+              Icons.home_rounded,
+              size: 25.sp,
+              color: isDark ? Colors.indigo.shade200 : Colors.indigo,
+            ),
+          ],
         ),
         centerTitle: true,
-        backgroundColor: const Color.fromARGB(255, 191, 205, 212),
         elevation: 4.h,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(bottom: Radius.circular(16.r)),
@@ -183,9 +200,13 @@ class HomeDashboardContent extends StatelessWidget {
             Container(
               padding: EdgeInsets.all(20.r),
               decoration: BoxDecoration(
-                color: Colors.indigo.shade50,
+                color: isDark ? const Color(0xFF1E2235) : Colors.indigo.shade50,
                 borderRadius: BorderRadius.circular(16.r),
-                border: Border.all(color: Colors.indigo.shade100),
+                border: Border.all(
+                  color: isDark
+                      ? Colors.indigo.shade300.withValues(alpha: 0.3)
+                      : Colors.indigo.shade100,
+                ),
               ),
               child: Column(
                 children: [
@@ -194,7 +215,9 @@ class HomeDashboardContent extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 18.sp,
                       fontWeight: FontWeight.bold,
-                      color: Colors.indigo.shade900,
+                      color: isDark
+                          ? Colors.indigo.shade200
+                          : Colors.indigo.shade900,
                     ),
                     textAlign: TextAlign.center,
                   ),
@@ -204,7 +227,9 @@ class HomeDashboardContent extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 14.sp,
                       fontWeight: FontWeight.bold,
-                      color: Colors.grey.shade700,
+                      color: isDark
+                          ? Colors.grey.shade300
+                          : Colors.grey.shade700,
                     ),
                     textAlign: TextAlign.center,
                   ),
