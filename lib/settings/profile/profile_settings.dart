@@ -2,7 +2,8 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_application_3/models/profile_model.dart';
-import 'package:flutter_application_3/widgets/pop_up_page.dart';
+import 'package:flutter_application_3/widgets/edit_field_dialog.dart';
+import 'package:flutter_application_3/widgets/confirm_dialog.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:flutter/services.dart';
@@ -23,6 +24,14 @@ class _ProfileSettingsState extends State<ProfileSettings> {
     followersCount: 0,
     followingCount: 0,
   );
+
+  final TextEditingController _searchController = TextEditingController();
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
 
   void _showFollowListSheet({
     required bool isFollowing,
@@ -129,18 +138,19 @@ class _ProfileSettingsState extends State<ProfileSettings> {
         borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
       ),
       builder: (sheetContext) {
-        final TextEditingController searchController = TextEditingController();
+        final bottomInset = MediaQuery.of(sheetContext).viewInsets.bottom;
         return SafeArea(
           child: Padding(
-            padding: EdgeInsets.fromLTRB(20.w, 16.h, 20.w, 24.h),
+            padding: EdgeInsets.fromLTRB(20.w, 16.h, 20.w, 16.h + bottomInset),
             child: StatefulBuilder(
               builder: (sheetBuilderContext, setSheetState) {
-                final query = searchController.text.trim().toLowerCase();
+                final query = _searchController.text.trim().toLowerCase();
                 final filteredFriends = _suggestedFriends.where((friend) {
                   final name = friend['name'].toString().toLowerCase();
                   final handle = friend['handle'].toString().toLowerCase();
                   return name.contains(query) || handle.contains(query);
                 }).toList();
+
                 return Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -163,9 +173,9 @@ class _ProfileSettingsState extends State<ProfileSettings> {
                     ),
                     SizedBox(height: 10.h),
                     TextField(
-                      controller: searchController,
+                      controller: _searchController,
                       decoration: InputDecoration(
-                        hintText: 'Search by name',
+                        hintText: 'Search by username or name',
                         hintStyle: TextStyle(
                           color: isDark
                               ? Colors.grey.shade400
@@ -175,6 +185,7 @@ class _ProfileSettingsState extends State<ProfileSettings> {
                       ),
                       onChanged: (value) => setSheetState(() {}),
                     ),
+                    SizedBox(height: 12.h),
                     Row(
                       children: [
                         Expanded(
@@ -336,67 +347,91 @@ class _ProfileSettingsState extends State<ProfileSettings> {
                       ],
                     ),
                     SizedBox(height: 10.h),
-                    ListView(
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      children: filteredFriends.map((friend) {
-                        final isFollowed = friend['followed'] == true;
-                        return ListTile(
-                          leading: CircleAvatar(
-                            radius: 25.r,
-                            backgroundColor: primaryAccent.withValues(
-                              alpha: 0.14,
-                            ),
-                            child: Text(
-                              friend['name'].toString().trim().isNotEmpty
-                                  ? friend['name']
-                                        .toString()
-                                        .trim()[0]
-                                        .toUpperCase()
-                                  : '?',
-                              style: TextStyle(
-                                color: primaryAccent,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 18.sp,
-                              ),
-                            ),
-                          ),
-                          title: Text(
-                            friend['name'].toString(),
-                            style: TextStyle(
-                              fontSize: 14.sp,
-                              color: titleColor,
-                            ),
-                          ),
-                          subtitle: Text(friend['handle'].toString()),
-                          trailing: TextButton(
-                            onPressed: () {
-                              final nextFollowed = !isFollowed;
-                              friend['followed'] = nextFollowed;
-                              final delta = nextFollowed ? 1 : -1;
-                              final nextCount =
-                                  (_profile.followingCount + delta).clamp(
-                                    0,
-                                    999999,
-                                  );
+                    Expanded(
+                      child: AnimatedSwitcher(
+                        duration: const Duration(milliseconds: 180),
+                        child: filteredFriends.isEmpty
+                            ? Center(
+                                key: const ValueKey('empty_friends'),
+                                child: Text(
+                                  'No matching friends',
+                                  style: TextStyle(
+                                    fontSize: 14.sp,
+                                    color: isDark
+                                        ? Colors.grey.shade400
+                                        : Colors.grey.shade600,
+                                  ),
+                                ),
+                              )
+                            : ListView.builder(
+                                key: ValueKey(
+                                  'friends_${filteredFriends.length}',
+                                ),
+                                keyboardDismissBehavior:
+                                    ScrollViewKeyboardDismissBehavior.onDrag,
+                                itemCount: filteredFriends.length,
+                                itemBuilder: (context, index) {
+                                  final friend = filteredFriends[index];
+                                  final isFollowed = friend['followed'] == true;
+                                  return ListTile(
+                                    leading: CircleAvatar(
+                                      radius: 25.r,
+                                      backgroundColor: primaryAccent.withValues(
+                                        alpha: 0.14,
+                                      ),
+                                      child: Text(
+                                        friend['name']
+                                                .toString()
+                                                .trim()
+                                                .isNotEmpty
+                                            ? friend['name']
+                                                  .toString()
+                                                  .trim()[0]
+                                                  .toUpperCase()
+                                            : '?',
+                                        style: TextStyle(
+                                          color: primaryAccent,
+                                          fontWeight: FontWeight.bold,
+                                          fontSize: 18.sp,
+                                        ),
+                                      ),
+                                    ),
+                                    title: Text(
+                                      friend['name'].toString(),
+                                      style: TextStyle(
+                                        fontSize: 14.sp,
+                                        color: titleColor,
+                                      ),
+                                    ),
+                                    subtitle: Text(friend['handle'].toString()),
+                                    trailing: TextButton(
+                                      onPressed: () {
+                                        final nextFollowed = !isFollowed;
+                                        friend['followed'] = nextFollowed;
+                                        final delta = nextFollowed ? 1 : -1;
+                                        final nextCount =
+                                            (_profile.followingCount + delta)
+                                                .clamp(0, 999999);
 
-                              setState(() {
-                                _profile = _profile.copyWith(
-                                  followingCount: nextCount,
-                                );
-                              });
-                              setSheetState(() {});
-                            },
-                            child: Text(
-                              isFollowed ? 'Following' : 'Follow',
-                              style: TextStyle(
-                                fontSize: 18.sp,
-                                color: primaryAccent,
+                                        setState(() {
+                                          _profile = _profile.copyWith(
+                                            followingCount: nextCount,
+                                          );
+                                        });
+                                        setSheetState(() {});
+                                      },
+                                      child: Text(
+                                        isFollowed ? 'Following' : 'Follow',
+                                        style: TextStyle(
+                                          fontSize: 18.sp,
+                                          color: primaryAccent,
+                                        ),
+                                      ),
+                                    ),
+                                  );
+                                },
                               ),
-                            ),
-                          ),
-                        );
-                      }).toList(),
+                      ),
                     ),
                   ],
                 );
@@ -614,7 +649,7 @@ class _ProfileSettingsState extends State<ProfileSettings> {
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                SizedBox(width: 28.w), // موازنة لحجم زر التعديل
+                SizedBox(width: 28.w),
                 Text(
                   _profile.name,
                   style: TextStyle(
@@ -858,39 +893,30 @@ class _ProfileSettingsState extends State<ProfileSettings> {
   void _showNameDialog() {
     showDialog(
       context: context,
-      builder: (dialogContext) {
-        return PopUpPage(
-          title: 'Edit Name',
-          message: "Note: Once you change your name, you can't change it again for 3 months.",
-          hasInput: true,
-          onConfirm: (newName, _, _) {
-            showDialog<bool>(
-              context: dialogContext,
-              builder: (confirmContext) {
-                return PopUpPage(
-                  title: 'Confirm Name Change',
-                  message:
-                      "Are you sure you want to save the new name \"$newName\"? Once you change your name, you cannot change it again for 3 months.",
-                  onConfirm: (_, _, _) {
-                    Navigator.pop(confirmContext, true);
-                    return false;
-                  },
-                );
-              },
-            ).then((confirmed) {
-              if (confirmed == true && mounted) {
+      builder: (dialogContext) => EditFieldDialog(
+        title: 'Edit Name',
+        fieldLabel: 'Name',
+        currentValue: _profile.name,
+        emptyErrorText: 'Please enter a name',
+        onSave: (newName) {
+          showDialog(
+            context: dialogContext,
+            builder: (confirmContext) => ConfirmDialog(
+              title: 'Confirm Name Change',
+              message: 'Are you sure you want to save "$newName"?',
+              confirmText: 'Confirm',
+              onConfirm: () {
                 setState(() {
-                  _profile = _profile.copyWith(name: newName);
+                  _profile = ProfileModel(
+                    name: newName,
+                    streak: _profile.streak,
+                  );
                 });
-                if (dialogContext.mounted) {
-                  Navigator.pop(dialogContext);
-                }
-              }
-            });
-            return false;
-          },
-        );
-      },
+              },
+            ),
+          );
+        },
+      ),
     );
   }
 }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_application_3/main.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_application_3/settings/profile/profile_settings.dart';
+import 'package:flutter_application_3/settings/account/account_settings.dart';
 
 class SettingScreen extends StatefulWidget {
   const SettingScreen({super.key});
@@ -181,7 +182,36 @@ class _SettingScreenState extends State<SettingScreen> {
                           borderRadius: BorderRadius.circular(12.r),
                           child: InkWell(
                             borderRadius: BorderRadius.circular(12.r),
-                            onTap: () {},
+                            onTap: () {
+                              Navigator.push(
+                                context,
+                                PageRouteBuilder(
+                                  transitionDuration: const Duration(
+                                    milliseconds: 160,
+                                  ),
+                                  reverseTransitionDuration: const Duration(
+                                    milliseconds: 160,
+                                  ),
+                                  pageBuilder: (
+                                    context,
+                                    animation,
+                                    secondaryAnimation,
+                                  ) => const AccountSettings(),
+                                  transitionsBuilder:
+                                      (
+                                        context,
+                                        animation,
+                                        secondaryAnimation,
+                                        child,
+                                      ) {
+                                        return FadeTransition(
+                                          opacity: animation,
+                                          child: child,
+                                        );
+                                      },
+                                ),
+                              );
+                            },
                             child: Padding(
                               padding: EdgeInsets.symmetric(
                                 horizontal: 10.w,

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_application_3/models/task_model.dart';
-import 'package:flutter_application_3/widgets/pop_up_page.dart';
+import 'package:flutter_application_3/widgets/word_dialog.dart';
 
 class WordsListScreen extends StatefulWidget {
   const WordsListScreen({super.key});
@@ -245,9 +245,8 @@ class _WordsListScreenState extends State<WordsListScreen> {
     showDialog(
       context: context,
       builder: (context) {
-        return PopUpPage(
+        return WordDialog(
           title: isEditing ? 'Edit Item' : 'Add Item',
-          hasWordFields: true,
           onConfirm: (word, meaning, translation) {
             if (word.isEmpty) return false;
             setState(() {
